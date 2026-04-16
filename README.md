@@ -74,7 +74,7 @@ Each phase has its own `main.py` and local `README.md` so failures can be isolat
 
 ## Outputs
 
-- `data/raw/restaurants_raw.csv`
+- `data/raw/restaurants_raw.csv` (not in Git: file is large; run Phase 1 to download from Hugging Face)
 - `data/processed/restaurants_cleaned.csv`
 - `data/processed/restaurant_features.csv`
 - `data/reports/data_quality_report.json`
