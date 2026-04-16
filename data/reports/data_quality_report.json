@@ -1,0 +1,9 @@
+{
+  "raw_row_count": 51717,
+  "cleaned_row_count": 26663,
+  "dropped_rows": 25054,
+  "null_rating_count": 0,
+  "null_cost_count": 153,
+  "distinct_cities": 30,
+  "generated_at": "2026-04-14T07:54:58.079762+00:00"
+}

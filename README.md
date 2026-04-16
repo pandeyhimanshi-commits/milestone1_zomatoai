@@ -1,0 +1,71 @@
+# Zomato AI - Phase 1 to Phase 4 (Backend)
+
+This repository currently implements **Phase 1 to Phase 4 backend** from `archecture.md`:
+- Dataset ingestion from Hugging Face
+- Preprocessing and normalization
+- Feature extraction
+- Data quality report generation
+- Storage in CSV + SQLite tables
+- Preference capture API contract (`POST /recommendations`)
+- Input validation, canonicalization, and defaulting
+- Retrieval + candidate generation with fallback trace
+- Baseline scoring for pre-LLM ranking
+- Gemini LLM ranking and explanation generation
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+```
+
+## Run Phase 1 Pipeline
+
+```bash
+python scripts/run_phase1.py
+```
+
+## Run Phase 2 API
+
+```bash
+python scripts/run_api.py
+```
+
+Open API docs:
+- `http://127.0.0.1:8000/docs`
+- Basic UI for end-to-end testing: `http://127.0.0.1:8000/`
+
+## Run Phase 3 Retrieval Smoke Test
+
+```bash
+python scripts/run_phase3.py
+```
+
+## Run Phase 4 LLM Smoke Test
+
+```bash
+python scripts/run_phase4.py
+```
+
+## Phase-wise Source Organization
+
+- `src/phase1`: implemented
+- `src/phase2`: implemented
+- `src/phase3`: implemented
+- `src/phase4`: implemented (backend)
+- `src/phase5`: placeholder scaffold
+
+Each phase has its own `main.py` and local `README.md` so failures can be isolated quickly.
+
+## Outputs
+
+- `data/raw/restaurants_raw.csv`
+- `data/processed/restaurants_cleaned.csv`
+- `data/processed/restaurant_features.csv`
+- `data/reports/data_quality_report.json`
+- `data/zomato_phase1.db`
+
+## SQLite Tables
+
+- `restaurants`
+- `restaurant_features`
+- `etl_runs`

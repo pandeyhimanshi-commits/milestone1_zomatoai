@@ -1,0 +1,7 @@
+datasets
+pandas
+fastapi
+uvicorn
+python-dotenv
+streamlit
+requests
