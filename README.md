@@ -1,6 +1,8 @@
 # Zomato AI - Phase 1 to Phase 4 (Backend)
 
-This repository currently implements **Phase 1 to Phase 4 backend** from `archecture.md`:
+Repository: [milestone1_zomatoai](https://github.com/pandeyhimanshi-commits/milestone1_zomatoai)
+
+This repository currently implements **Phase 1 to Phase 4 backend** from `docs/archecture.md`:
 - Dataset ingestion from Hugging Face
 - Preprocessing and normalization
 - Feature extraction
@@ -44,6 +46,20 @@ python scripts/run_phase3.py
 
 ```bash
 python scripts/run_phase4.py
+```
+
+## Streamlit app
+
+```bash
+streamlit run streamlit_app.py
+```
+
+## Frontend (Next.js)
+
+See `frontend/README.md`.
+
+```bash
+cd frontend && npm install && npm run dev
 ```
 
 ## Phase-wise Source Organization
