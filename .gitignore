@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 .streamlit/secrets.toml
+
+# Hugging Face raw export exceeds GitHub 100MB limit; regenerate with Phase 1
+data/raw/restaurants_raw.csv
