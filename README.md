@@ -62,6 +62,16 @@ See `frontend/README.md`.
 cd frontend && npm install && npm run dev
 ```
 
+### Deploy on Vercel
+
+1. Import the repo and set the project **Root Directory** to `frontend`.
+2. Add **Environment variables** (Production):
+   - `NEXT_PUBLIC_STREAMLIT_APP_URL` = your Streamlit URL (e.g. `https://milestone1zomatoai-….streamlit.app`) — no trailing slash.
+   - Optionally `BACKEND_URL` = FastAPI base URL **only** if you run the Python API somewhere; do **not** point this at `streamlit.app`.
+3. Deploy. The landing form opens Streamlit in a new tab with prefilled query parameters; the Streamlit app reads them for defaults.
+
+Copy `frontend/.env.example` as a checklist for local vs hosted vars.
+
 ## Phase-wise Source Organization
 
 - `src/phase1`: implemented

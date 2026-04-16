@@ -29,6 +29,8 @@ const CUISINES = [
   "Desserts",
 ];
 
+const STREAMLIT_APP_URL = (process.env.NEXT_PUBLIC_STREAMLIT_APP_URL || "").replace(/\/+$/, "");
+
 const CAFE_PICKS = [
   {
     name: "Third Wave Coffee",
@@ -77,6 +79,25 @@ export default function Home() {
       min_rating: Number(form.get("min_rating") || 3.8),
       additional_preferences: form.get("prefs") || form.get("query") || "",
     };
+
+    if (STREAMLIT_APP_URL) {
+      const params = new URLSearchParams();
+      params.set("location", String(payload.location || ""));
+      params.set("max_budget", String(payload.max_budget || 1000));
+      const cuisineVal = form.get("cuisine");
+      if (cuisineVal) params.set("cuisine", String(cuisineVal));
+      params.set("min_rating", String(payload.min_rating));
+      const prefsVal = form.get("prefs");
+      const queryVal = form.get("query");
+      if (prefsVal) params.set("prefs", String(prefsVal));
+      if (queryVal) params.set("query", String(queryVal));
+      const url = `${STREAMLIT_APP_URL}?${params.toString()}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      setResult([]);
+      setError("");
+      setLoading(false);
+      return;
+    }
 
     try {
       const response = await fetch("/api/recommendations", {
@@ -141,6 +162,11 @@ export default function Home() {
             <section className={styles.formBackdrop}>
               <section className={styles.panel}>
                 <h1 className={styles.formTitle}>Find Your Perfect Meal with Zomato AI</h1>
+                {STREAMLIT_APP_URL ? (
+                  <p className={styles.formHint}>
+                    Recommendations run on our Streamlit app. Submit opens it in a new tab with your choices prefilled.
+                  </p>
+                ) : null}
                 <form onSubmit={handleSubmit}>
             <div className={styles.searchRow}>
               <input name="query" placeholder="Hi! What are you craving today?" />
@@ -206,7 +232,7 @@ export default function Home() {
             </details>
 
             <button type="submit" className={styles.cta} disabled={loading}>
-              {loading ? "Loading..." : "Get Recommendations"}
+              {loading ? "Loading..." : STREAMLIT_APP_URL ? "Open recommender (Streamlit)" : "Get Recommendations"}
             </button>
                 </form>
               </section>
@@ -216,7 +242,12 @@ export default function Home() {
           <section className={styles.results}>
             <h3>Top Recommendations</h3>
             {error ? <p className={styles.error}>{error}</p> : null}
-            {result.length === 0 && !error ? <p className={styles.muted}>Recommendations appear here.</p> : null}
+            {STREAMLIT_APP_URL && result.length === 0 && !error ? (
+              <p className={styles.muted}>Use the form to open Streamlit; results show there after you submit.</p>
+            ) : null}
+            {!STREAMLIT_APP_URL && result.length === 0 && !error ? (
+              <p className={styles.muted}>Recommendations appear here.</p>
+            ) : null}
             {result.map((item, index) => (
               <article key={`${item.restaurant_id}-${index}`} className={styles.rec}>
                 <strong>

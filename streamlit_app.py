@@ -56,6 +56,58 @@ _CUISINES = [
 _RATING_OPTIONS = [3.5, 3.8, 4.0, 4.2, 4.5]
 
 
+def _query_param(key: str) -> str | None:
+    """Read a single value from the URL query string (e.g. opened from the Vercel site)."""
+    try:
+        qp = st.query_params
+    except Exception:
+        return None
+    if key not in qp:
+        return None
+    raw = qp[key]
+    if isinstance(raw, list):
+        text = raw[0] if raw else ""
+    else:
+        text = str(raw)
+    text = text.strip()
+    return text or None
+
+
+def _locality_index(localities: list[str], preferred: str | None) -> int:
+    if preferred and preferred in localities:
+        return localities.index(preferred)
+    return 0
+
+
+def _cuisine_index(preferred: str | None) -> int:
+    if preferred:
+        for i, label in enumerate(_CUISINES):
+            if label.lower() == preferred.strip().lower():
+                return i
+    return 0
+
+
+def _budget_default() -> int:
+    raw = _query_param("max_budget")
+    if not raw:
+        return 1000
+    try:
+        return max(100, int(float(raw)))
+    except ValueError:
+        return 1000
+
+
+def _rating_default() -> float:
+    raw = _query_param("min_rating")
+    if not raw:
+        return 3.8
+    try:
+        v = float(raw)
+    except ValueError:
+        return 3.8
+    return min(_RATING_OPTIONS, key=lambda r: abs(r - v))
+
+
 def main() -> None:
     st.set_page_config(page_title="Zomato AI Recommender", layout="centered")
     _hydrate_env_from_streamlit_secrets()
@@ -69,15 +121,19 @@ def main() -> None:
         )
 
     localities = _load_bangalore_localities()
+    loc_idx = _locality_index(localities, _query_param("location"))
+    cuisine_idx = _cuisine_index(_query_param("cuisine"))
+    prefs_default = _query_param("prefs") or ""
+    query_default = _query_param("query") or ""
 
     with st.form("recommendations"):
         st.subheader("Your preferences")
-        location = st.selectbox("Locality", options=localities, index=min(0, len(localities) - 1))
-        cuisine_display = st.selectbox("Cuisine", options=_CUISINES, index=0)
-        max_budget = st.number_input("Budget (max INR for two)", min_value=100, value=1000, step=50)
-        min_rating = st.select_slider("Minimum rating", options=_RATING_OPTIONS, value=3.8)
-        prefs = st.text_input("Specific cravings", placeholder="e.g. Biryani, butter chicken")
-        query = st.text_input("What are you craving?", placeholder="Tell us what sounds good...")
+        location = st.selectbox("Locality", options=localities, index=min(loc_idx, len(localities) - 1))
+        cuisine_display = st.selectbox("Cuisine", options=_CUISINES, index=min(cuisine_idx, len(_CUISINES) - 1))
+        max_budget = st.number_input("Budget (max INR for two)", min_value=100, value=_budget_default(), step=50)
+        min_rating = st.select_slider("Minimum rating", options=_RATING_OPTIONS, value=_rating_default())
+        prefs = st.text_input("Specific cravings", placeholder="e.g. Biryani, butter chicken", value=prefs_default)
+        query = st.text_input("What are you craving?", placeholder="Tell us what sounds good...", value=query_default)
         submitted = st.form_submit_button("Get recommendations", type="primary")
 
     if not submitted:
